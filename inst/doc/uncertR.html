@@ -39,6 +39,108 @@ ul.task-list{list-style: none;}
 
 
 
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
 
 
 
@@ -239,137 +341,330 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<p>knitr::opts_chunk$set( collapse = TRUE, comment = “#&gt;” )</p>
-<p>library(uncertR) Overview</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(uncertR)</span></code></pre></div>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
 <p>uncertR provides bootstrap-based estimates of prediction uncertainty
 for gene-expression-based drug-response models. The package generates
 out-of-bag (OOB) predictions from bootstrap models and summarizes the
 variability of those predictions.</p>
+<p>The uncertainty score measures <strong>model instability</strong>:
+how much a sample’s prediction changes when the training set is
+resampled. It does not include irreducible noise in the outcome, so it
+is not a prediction interval. Whether it tracks real prediction error is
+something to check, not assume (see <code>validate_uncertainty()</code>
+below).</p>
 <p>This vignette demonstrates the basic workflow using a small simulated
 gene-expression dataset. The example is intentionally small so that it
 runs quickly and does not require a large external dataset.</p>
-<p>Simulating gene-expression and drug-response data</p>
+</div>
+<div id="simulating-gene-expression-and-drug-response-data" class="section level2">
+<h2>Simulating gene-expression and drug-response data</h2>
 <p>We first create a gene-expression matrix with genes as rows and
 samples as columns. We then simulate a continuous drug-response
 phenotype that depends on several genes.</p>
-<p>set.seed(42)</p>
-<p>n_genes &lt;- 100 n_samples &lt;- 80</p>
-<p>expr &lt;- matrix( rnorm(n_genes * n_samples), nrow = n_genes, ncol =
-n_samples, dimnames = list( paste0(“Gene”, seq_len(n_genes)),
-paste0(“Sample”, seq_len(n_samples)) ) )</p>
-<p>y &lt;- 2 * expr[1, ] - 1.5 * expr[2, ] + 0.8 * expr[3, ] +
-rnorm(n_samples, sd = 1)</p>
-<p>dim(expr) length(y) Bootstrap prediction uncertainty</p>
-<p>boot_uncertainty() resamples the samples with replacement, fits an
-elastic-net model to each bootstrap sample, and predicts only samples
-that were not selected in that bootstrap replicate. These are the
-out-of-bag predictions.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>n_genes <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>n_samples <span class="ot">&lt;-</span> <span class="dv">80</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>expr <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="fu">rnorm</span>(n_genes <span class="sc">*</span> n_samples),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">nrow =</span> n_genes,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">ncol =</span> n_samples,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;Gene&quot;</span>, <span class="fu">seq_len</span>(n_genes)),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;Sample&quot;</span>, <span class="fu">seq_len</span>(n_samples))</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  )</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> expr[<span class="dv">1</span>, ] <span class="sc">-</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="fl">1.5</span> <span class="sc">*</span> expr[<span class="dv">2</span>, ] <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="fl">0.8</span> <span class="sc">*</span> expr[<span class="dv">3</span>, ] <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>  <span class="fu">rnorm</span>(n_samples, <span class="at">sd =</span> <span class="dv">1</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">dim</span>(expr)</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; [1] 100  80</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="fu">length</span>(y)</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; [1] 80</span></span></code></pre></div>
+</div>
+<div id="bootstrap-prediction-uncertainty" class="section level2">
+<h2>Bootstrap prediction uncertainty</h2>
+<p><code>boot_uncertainty()</code> resamples the samples with
+replacement, fits an elastic-net model to each bootstrap sample, and
+predicts only samples that were not selected in that bootstrap
+replicate. These are the out-of-bag predictions.</p>
 <p>For this example, we use 40 bootstrap replicates to keep computation
 relatively short.</p>
-<p>fit &lt;- boot_uncertainty( expr = expr, y = y, B = 40, seed = 42
-)</p>
-<p>fit</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">boot_uncertainty</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">expr =</span> expr,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">y =</span> y,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">B =</span> <span class="dv">40</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">42</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>fit</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; &lt;boot_unc&gt; 80 samples, 40 bootstrap replicates</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; Median OOB predictions per sample: 14</span></span></code></pre></div>
 <p>The OOB prediction matrix contains one column for each bootstrap
-replicate. A sample has an NA for a replicate when it was included in
-that replicate’s bootstrap training set.</p>
-<p>dim(fit<span class="math inline">\(oob)
-head(fit\)</span>oob[, 1:5]) Calculating uncertainty scores</p>
-<p>uncertainty_score() summarizes the variability of the OOB predictions
-for each sample. Three metrics are available: standard deviation (“sd”),
-interquartile range (“iqr”), and percentile confidence-interval width
-(“ci_width”).</p>
-<p>unc_sd &lt;- uncertainty_score( fit, metric = “sd”, min_oob = 5 )</p>
-<p>head(unc_sd$scores)</p>
+replicate. A sample has an <code>NA</code> for a replicate when it was
+included in that replicate’s bootstrap training set.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">dim</span>(fit<span class="sc">$</span>oob)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] 80 40</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">$</span>oob[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;                [,1]       [,2]     [,3]       [,4]       [,5]</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; Sample1  2.19686310         NA       NA         NA         NA</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; Sample2 -0.01380316         NA       NA         NA  0.3465744</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Sample3 -2.64134961 -2.4668086       NA         NA -2.6069662</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; Sample4 -0.91432865 -0.3049773       NA         NA         NA</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; Sample5          NA  2.5286430 2.748841  2.5880756         NA</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; Sample6          NA         NA       NA -0.2573735  0.9018355</span></span></code></pre></div>
+</div>
+<div id="calculating-uncertainty-scores" class="section level2">
+<h2>Calculating uncertainty scores</h2>
+<p><code>uncertainty_score()</code> summarizes the variability of the
+OOB predictions for each sample. Three metrics are available: standard
+deviation (<code>&quot;sd&quot;</code>), interquartile range (<code>&quot;iqr&quot;</code>),
+and percentile confidence-interval width (<code>&quot;ci_width&quot;</code>).</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>unc_sd <span class="ot">&lt;-</span> <span class="fu">uncertainty_score</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  fit,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">&quot;sd&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">min_oob =</span> <span class="dv">5</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">head</span>(unc_sd<span class="sc">$</span>scores)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;          sample  pred_mean uncertainty          y  abs_error n_oob</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; Sample1 Sample1  2.7541028   0.4123899  3.8220143 1.06791151    11</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; Sample2 Sample2  0.1440894   0.3506681 -0.2167982 0.36088761    11</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; Sample3 Sample3 -2.5259932   0.5446850 -5.0896263 2.56363304    19</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; Sample4 Sample4 -0.5861815   0.2231357 -0.6548210 0.06863948    10</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; Sample5 Sample5  2.5710958   0.3979854  2.8305017 0.25940588    15</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; Sample6 Sample6  0.5710700   0.3313304  1.1782183 0.60714834    11</span></span></code></pre></div>
 <p>The same OOB predictions can be summarized using the other
 metrics:</p>
-<p>unc_iqr &lt;- uncertainty_score( fit, metric = “iqr”, min_oob = 5
-)</p>
-<p>unc_ci &lt;- uncertainty_score( fit, metric = “ci_width”, min_oob = 5
-)</p>
-<p>head(unc_iqr<span class="math inline">\(scores)
-head(unc_ci\)</span>scores)</p>
-<p>The resulting unc_scores object contains the mean OOB prediction,
-uncertainty score, observed response, absolute prediction error, and
-number of OOB predictions for each sample.</p>
-<p>Validating uncertainty</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>unc_iqr <span class="ot">&lt;-</span> <span class="fu">uncertainty_score</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  fit,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">&quot;iqr&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">min_oob =</span> <span class="dv">5</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>unc_ci <span class="ot">&lt;-</span> <span class="fu">uncertainty_score</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  fit,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">&quot;ci_width&quot;</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">min_oob =</span> <span class="dv">5</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="fu">head</span>(unc_iqr<span class="sc">$</span>scores)</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;          sample  pred_mean uncertainty          y  abs_error n_oob</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; Sample1 Sample1  2.7541028   0.3835434  3.8220143 1.06791151    11</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; Sample2 Sample2  0.1440894   0.5448670 -0.2167982 0.36088761    11</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; Sample3 Sample3 -2.5259932   0.2645171 -5.0896263 2.56363304    19</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; Sample4 Sample4 -0.5861815   0.2726542 -0.6548210 0.06863948    10</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; Sample5 Sample5  2.5710958   0.3420059  2.8305017 0.25940588    15</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; Sample6 Sample6  0.5710700   0.2429666  1.1782183 0.60714834    11</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="fu">head</span>(unc_ci<span class="sc">$</span>scores)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt;          sample  pred_mean uncertainty          y  abs_error n_oob</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; Sample1 Sample1  2.7541028   1.3141509  3.8220143 1.06791151    11</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; Sample2 Sample2  0.1440894   0.9818267 -0.2167982 0.36088761    11</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; Sample3 Sample3 -2.5259932   2.0732589 -5.0896263 2.56363304    19</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; Sample4 Sample4 -0.5861815   0.6171617 -0.6548210 0.06863948    10</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; Sample5 Sample5  2.5710958   1.3008700  2.8305017 0.25940588    15</span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; Sample6 Sample6  0.5710700   1.0238969  1.1782183 0.60714834    11</span></span></code></pre></div>
+<p>The resulting <code>unc_scores</code> object contains the mean OOB
+prediction, uncertainty score, observed response, absolute prediction
+error, and number of OOB predictions for each sample.</p>
+<p>Each sample is out-of-bag in a different number of replicates
+(<code>n_oob</code>), and spread estimates depend somewhat on that
+count, so use a generous number of replicates in real analyses.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">plot</span>(unc_sd)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="validating-uncertainty" class="section level2">
+<h2>Validating uncertainty</h2>
 <p>Prediction uncertainty and prediction error are distinct quantities.
-uncertainty_score() measures the dispersion of the OOB predictions,
-while validate_uncertainty() evaluates whether estimated uncertainty is
-associated with absolute OOB prediction error.</p>
-<p>validation &lt;- validate_uncertainty(unc_sd)</p>
-<p>validation</p>
+<code>uncertainty_score()</code> measures the dispersion of the OOB
+predictions, while <code>validate_uncertainty()</code> evaluates whether
+estimated uncertainty is associated with absolute OOB prediction
+error.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">validate_uncertainty</span>(unc_sd)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>validation</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; $spearman_rho</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1] -0.05857947</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; $p_value</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] 0.6050628</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; $error_by_quartile</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;    q abs_error</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 1 Q1 1.3846004</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 2 Q2 0.9509666</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 3 Q3 0.8843391</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 4 Q4 1.2208243</span></span></code></pre></div>
 <p>The result includes a Spearman correlation between uncertainty and
 absolute prediction error, its p-value, and mean prediction error across
 uncertainty quartiles.</p>
-<p>Investigating drivers of uncertainty</p>
-<p>uncertainty_drivers() can be used to examine whether sample-level
-covariates explain variation in prediction uncertainty.</p>
+</div>
+<div id="investigating-drivers-of-uncertainty" class="section level2">
+<h2>Investigating drivers of uncertainty</h2>
+<p><code>uncertainty_drivers()</code> can be used to examine whether
+sample-level covariates explain variation in prediction uncertainty.</p>
 <p>The function fits a joint linear model and reports the partial
 R-squared of each covariate, permutation p-values, and
-Benjamini-Hochberg false discovery rates (FDR). By default, uncertainty
-is adjusted for the predicted value using a spline because uncertainty
-can be mechanically related to prediction extremeness.</p>
+Benjamini-Hochberg false discovery rates (FDR). Permutation p-values use
+the Freedman-Lane procedure, so each covariate is tested conditionally
+on the others: a covariate that is merely correlated with a real driver
+does not inherit its significance. By default, uncertainty is adjusted
+for the predicted value using a spline because uncertainty can be
+mechanically related to prediction extremeness.</p>
 <p>Here, we create two example covariates.</p>
-<p>set.seed(42)</p>
-<p>covariates &lt;- data.frame( purity = runif(n_samples),
-technical_factor = rnorm(n_samples), row.names = rownames(unc_sd$scores)
-)</p>
-<p>drivers &lt;- uncertainty_drivers( unc_sd, covariates, adjust_for =
-“prediction”, n_perm = 100, seed = 42 )</p>
-<p>drivers</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>covariates <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">purity =</span> <span class="fu">runif</span>(n_samples),</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">technical_factor =</span> <span class="fu">rnorm</span>(n_samples),</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="fu">rownames</span>(unc_sd<span class="sc">$</span>scores)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>drivers <span class="ot">&lt;-</span> <span class="fu">uncertainty_drivers</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a>  unc_sd,</span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>  covariates,</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>  <span class="at">adjust_for =</span> <span class="st">&quot;prediction&quot;</span>,</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>  <span class="at">n_perm =</span> <span class="dv">100</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">42</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>)</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>drivers</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; &lt;unc_drivers&gt; n = 80 | metric = sd | adjusted for: prediction </span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt; Joint model R^2 = 0.014</span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt;         covariate partial_r2 spearman_rho p_perm   fdr</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt;  technical_factor    0.00804       -0.044  0.545 0.574</span></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt;            purity    0.00507       -0.153  0.574 0.574</span></span></code></pre></div>
 <p>The resulting table can be accessed directly:</p>
-<p>drivers$table</p>
-<p>For numeric covariates, spearman_rho reports the Spearman correlation
-between the covariate and the adjusted uncertainty. The partial_r2
-measures the contribution of each covariate in the joint model, while
-p_perm and fdr provide permutation-based significance measures.</p>
-<p>Preparing additional covariates</p>
-<p>tumor_covariates() can combine technical expression-derived
-covariates with user-supplied sample-level covariates.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>drivers<span class="sc">$</span>table</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt;          covariate  partial_r2 spearman_rho    p_perm       fdr</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; 2 technical_factor 0.008035122  -0.04397562 0.5445545 0.5742574</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 1           purity 0.005068516  -0.15278950 0.5742574 0.5742574</span></span></code></pre></div>
+<p>For numeric covariates, <code>spearman_rho</code> reports the
+Spearman correlation between the covariate and the adjusted uncertainty.
+The <code>partial_r2</code> measures the contribution of each covariate
+in the joint model, while <code>p_perm</code> and <code>fdr</code>
+provide permutation-based significance measures.</p>
+</div>
+<div id="preparing-additional-covariates" class="section level2">
+<h2>Preparing additional covariates</h2>
+<p><code>tumor_covariates()</code> can combine technical
+expression-derived covariates with user-supplied sample-level
+covariates.</p>
 <p>For example:</p>
-<p>extra &lt;- data.frame( tissue = sample( c(“Tissue_A”, “Tissue_B”,
-“Tissue_C”), n_samples, replace = TRUE ), growth_rate =
-rnorm(n_samples), row.names = colnames(expr) )</p>
-<p>covariate_data &lt;- tumor_covariates( expr, extra = extra, technical
-= TRUE )</p>
-<p>head(covariate_data)</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>extra <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">tissue =</span> <span class="fu">sample</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Tissue_A&quot;</span>, <span class="st">&quot;Tissue_B&quot;</span>, <span class="st">&quot;Tissue_C&quot;</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    n_samples,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    <span class="at">replace =</span> <span class="cn">TRUE</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  ),</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  <span class="at">growth_rate =</span> <span class="fu">rnorm</span>(n_samples),</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="fu">colnames</span>(expr)</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>covariate_data <span class="ot">&lt;-</span> <span class="fu">tumor_covariates</span>(</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>  expr,</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  <span class="at">extra =</span> extra,</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  <span class="at">technical =</span> <span class="cn">TRUE</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>)</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt; Warning in tumor_covariates(expr, extra = extra, technical = TRUE): NaNs</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt; produced</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="fu">head</span>(covariate_data)</span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#&gt;         log_lib_size n_detected   tissue growth_rate</span></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co">#&gt; Sample1   0.62854030         54 Tissue_B   0.8161398</span></span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="co">#&gt; Sample2          NaN         43 Tissue_C   1.9165209</span></span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a><span class="co">#&gt; Sample3          NaN         49 Tissue_A  -1.0493099</span></span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a><span class="co">#&gt; Sample4   0.63282628         46 Tissue_A   0.9629049</span></span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a><span class="co">#&gt; Sample5          NaN         43 Tissue_A  -0.6124535</span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a><span class="co">#&gt; Sample6   0.09214178         47 Tissue_C   0.6549912</span></span></code></pre></div>
 <p>The technical covariates include log library size and the number of
 detected genes. These measures are most appropriate for raw or TPM-like
-RNA-seq data. For RMA-normalized microarray data such as GDSC, technical
-= FALSE should generally be used.</p>
+RNA-seq data. For RMA-normalized microarray data such as GDSC,
+<code>technical = FALSE</code> should generally be used.</p>
 <p>Optional immune-cell deconvolution methods can also be supplied
-through the methods argument when immunedeconv is installed. These
-methods are intended for patient tumor expression data and are not
-generally meaningful for cell-line data.</p>
-<p>Transforming compositional fractions</p>
+through the <code>methods</code> argument when immunedeconv is
+installed. These methods are intended for patient tumor expression data
+and are not generally meaningful for cell-line data.</p>
+</div>
+<div id="transforming-compositional-fractions" class="section level2">
+<h2>Transforming compositional fractions</h2>
 <p>Cell-type fractions are compositional because their components sum to
-a constant. clr_transform() applies a centered log-ratio
+a constant. <code>clr_transform()</code> applies a centered log-ratio
 transformation.</p>
-<p>fractions &lt;- matrix( c( 0.2, 0.3, 0.5, 0.1, 0.1, 0.8 ), nrow = 2,
-byrow = TRUE, dimnames = list( paste0(“Sample”, 1:2), c(“CellTypeA”,
-“CellTypeB”, “CellTypeC”) ) )</p>
-<p>clr_transform(fractions)</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>fractions <span class="ot">&lt;-</span> <span class="fu">matrix</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="fu">c</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>    <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>    <span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="fl">0.8</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  ),</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">2</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">&quot;Sample&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>),</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;CellTypeA&quot;</span>, <span class="st">&quot;CellTypeB&quot;</span>, <span class="st">&quot;CellTypeC&quot;</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  )</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>)</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="fu">clr_transform</span>(fractions)</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;          CellTypeA   CellTypeB CellTypeC</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; Sample1 -0.4390355 -0.03523016 0.4742657</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; Sample2 -0.6902468 -0.69024681 1.3804936</span></span></code></pre></div>
 <p>A small pseudocount is added before taking logarithms so that zero
 fractions can be handled.</p>
-<p>Collapsing rare factor levels</p>
+</div>
+<div id="collapsing-rare-factor-levels" class="section level2">
+<h2>Collapsing rare factor levels</h2>
 <p>Categorical covariates with many small groups can make downstream
-models unstable. collapse_rare_levels() combines levels with fewer than
-the specified number of observations into “Other”.</p>
-<p>tissue &lt;- c( rep(“Tissue_A”, 30), rep(“Tissue_B”, 30), rep(“Rare”,
-5), rep(“Rare_2”, 5) )</p>
-<p>collapse_rare_levels(tissue, min_n = 10) Summary</p>
+models unstable. <code>collapse_rare_levels()</code> combines levels
+with fewer than the specified number of observations into
+<code>&quot;Other&quot;</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>tissue <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">&quot;Tissue_A&quot;</span>, <span class="dv">30</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">&quot;Tissue_B&quot;</span>, <span class="dv">30</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">&quot;Rare&quot;</span>, <span class="dv">5</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="fu">rep</span>(<span class="st">&quot;Rare_2&quot;</span>, <span class="dv">5</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="fu">collapse_rare_levels</span>(tissue, <span class="at">min_n =</span> <span class="dv">10</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;  [1] Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;  [9] Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; [17] Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; [25] Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_A Tissue_B Tissue_B</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; [33] Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; [41] Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; [49] Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B Tissue_B</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt; [57] Tissue_B Tissue_B Tissue_B Tissue_B Other    Other    Other    Other   </span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; [65] Other    Other    Other    Other    Other    Other   </span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; Levels: Other Tissue_A Tissue_B</span></span></code></pre></div>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
 <p>A typical uncertR workflow is:</p>
-<p>Provide a gene-expression matrix and continuous response variable.
-Generate bootstrap models and OOB predictions with boot_uncertainty().
-Summarize prediction uncertainty with uncertainty_score(). Assess
-whether uncertainty tracks prediction error with validate_uncertainty().
-Investigate biological or technical drivers of uncertainty with
-uncertainty_drivers(). Use tumor_covariates(), clr_transform(), and
-collapse_rare_levels() to prepare covariates for downstream
-analysis.</p>
+<ol style="list-style-type: decimal">
+<li>Provide a gene-expression matrix and continuous response
+variable.</li>
+<li>Generate bootstrap models and OOB predictions with
+<code>boot_uncertainty()</code>.</li>
+<li>Summarize prediction uncertainty with
+<code>uncertainty_score()</code>.</li>
+<li>Assess whether uncertainty tracks prediction error with
+<code>validate_uncertainty()</code>.</li>
+<li>Investigate biological or technical drivers of uncertainty with
+<code>uncertainty_drivers()</code>.</li>
+<li>Use <code>tumor_covariates()</code>, <code>clr_transform()</code>,
+and <code>collapse_rare_levels()</code> to prepare covariates for
+downstream analysis.</li>
+</ol>
 <p>The vignette uses simulated data so that it remains lightweight,
 reproducible, and suitable for automated package checks without
 requiring large external datasets.</p>
+</div>
 
 
 

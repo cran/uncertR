@@ -2,7 +2,7 @@ Package: uncertR
 Type: Package
 Title: Bootstrap Prediction Uncertainty and Its Biological Drivers in
         Gene-Expression Models
-Version: 0.1.3
+Version: 0.1.4
 Authors@R: person("Tanay", "Belapurkar", email = "btanay041@gmail.com", role = c("aut", "cre"))
 Description: Fits bootstrap ensembles of penalized regression models on bulk
     gene-expression data, derives per-sample uncertainty scores from
@@ -14,14 +14,14 @@ Description: Fits bootstrap ensembles of penalized regression models on bulk
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
 License: MIT + file LICENSE
-Imports: glmnet, future.apply, splines, stats, graphics
+Imports: glmnet, future.apply, splines, stats, graphics, utils
 Suggests: testthat (>= 3.0.0), SummarizedExperiment, knitr, rmarkdown,
-        immunedeconv
+        immunedeconv, future
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
 NeedsCompilation: no
-Packaged: 2026-10-20 04:48:29 UTC; tanay
+Packaged: 2026-12-04 01:39:58 UTC; tanay
 Author: Tanay Belapurkar [aut, cre]
 Maintainer: Tanay Belapurkar <btanay041@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-11-03 12:10:02 UTC
+Date/Publication: 2026-12-04 14:30:28 UTC
